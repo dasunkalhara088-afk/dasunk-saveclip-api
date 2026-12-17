@@ -1,0 +1,16 @@
+{
+  "name": "saveclip-api",
+  "version": "5.1.0",
+  "description": "High-performance video and audio downloader backend for SaveClip",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
