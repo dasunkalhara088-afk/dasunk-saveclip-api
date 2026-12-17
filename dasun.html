@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SaveClip - Video Downloader</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+:root{--pink:#ff4d6d;--bg:#0a0e1a;--card:#1a2033;--muted:#8a93b2}
+body{background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden;padding-bottom:110px}
+canvas#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:18px 20px}
+.logo{font-size:26px;font-weight:900}.logo span{color:var(--pink)}
+.theme-btn{width:48px;height:48px;border-radius:14px;background:#1a2033;border:1px solid #2a3352;display:grid;place-items:center;font-size:22px;cursor:pointer;color:#fff}
+.wrap{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:0 20px}
+h1{font-size:42px;line-height:1.05;font-weight:900;letter-spacing:-1px}h1 span{display:block}
+.sub{color:var(--muted);margin:16px 0 24px;line-height:1.5;font-size:15px}
+.input-box{background:var(--card);border:1px solid #2a3352;border-radius:20px;padding:14px}
+.input-row{display:flex;gap:10px;align-items:center}
+.input-row input{flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:14px;min-width:0}
+.paste{background:#2e3857;color:#fff;border:0;padding:10px 18px;border-radius:12px;font-weight:700;cursor:pointer}
+.fetch{width:100%;margin-top:14px;background:linear-gradient(135deg,#ff4d6d,#ff758f);border:0;color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 25px rgba(255,77,109,.35)}
+.fetch:disabled{opacity:.6}
+#error{color:#ff5c7a;font-size:13px;text-align:center;margin-top:14px;line-height:1.5;display:none}
+#result{margin-top:16px;display:none}
+.res-card{background:var(--card);border:1px solid #2a3352;border-radius:20px;overflow:hidden}
+.res-card img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#000}
+.res-body{padding:16px}.res-body h3{font-size:16px;line-height:1.4;margin-bottom:6px}.res-body p{color:var(--muted);font-size:13px}
+.quality{display:flex;gap:8px;margin-top:14px}.quality button{flex:1;background:#2e3857;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}.quality button.on{background:var(--pink)}
+.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dl-grid a,.dl-grid button{background:#2e3857;color:#fff;text-decoration:none;text-align:center;padding:12px;border-radius:12px;font-weight:700;border:0;cursor:pointer;font-size:14px}.dl-grid .hd{background:var(--pink)}
+footer{text-align:center;color:var(--muted);font-size:13px;margin:28px 0}footer b{color:var(--pink)}
+.section{display:none}.section.active{display:block}
+h2{font-size:32px;margin:10px 0 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.plat{background:var(--card);border:1px solid #2a3352;border-radius:18px;padding:20px 16px;font-size:26px}.plat b{display:block;font-size:15px;margin-top:14px}
+.note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:20px}
+.step{display:flex;gap:14px;margin-bottom:24px}.num{width:38px;height:38px;flex-shrink:0;background:var(--pink);border-radius:50%;display:grid;place-items:center;font-weight:800}.step b{font-size:16px}.step p{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5}
+details{background:var(--card);border:1px solid #2a3352;border-radius:14px;padding:16px;margin-bottom:12px}summary{font-weight:700;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}details p{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.6}
+.about-card{background:var(--card);border:1px solid #2a3352;border-radius:20px;padding:22px}.avatar{width:72px;height:72px;border-radius:50%;background:var(--pink);overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.about-card h3{font-size:22px;margin:16px 0 8px}.about-card p{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:14px}.start{background:var(--pink);border:0;color:#fff;padding:12px 20px;border-radius:12px;font-weight:800;cursor:pointer}
+.bottom{position:fixed;left:12px;right:12px;bottom:14px;z-index:10;background:rgba(20,26,45,.95);backdrop-filter:blur(10px);border:1px solid #2a3352;border-radius:999px;display:flex;padding:6px;max-width:520px;margin:0 auto}
+.bottom button{flex:1;background:transparent;border:0;color:#8a93b2;padding:10px 4px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:700}.bottom button i{display:block;font-size:20px;font-style:normal;margin-bottom:2px}.bottom button.on{background:linear-gradient(135deg,#5a2d4a,#3a2a5a);color:#fff;box-shadow:inset 0 0 0 1px #ff4d6d55}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:none;place-items:center;padding:16px}.modal.open{display:grid}.modal-box{background:#1a2033;border:1px solid #2a3352;border-radius:22px;width:100%;max-width:460px;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head b{font-size:18px}.close{width:34px;height:34px;border-radius:10px;background:#2e3857;border:0;color:#fff;font-size:18px;cursor:pointer}.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.theme-opt{background:#232a44;border:1px solid #2a3352;border-radius:14px;padding:14px;display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:700;font-size:14px}.theme-opt.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}.dot{width:20px;height:20px;border-radius:50%;flex-shrink:0}.status{margin:16px 0;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.dev{background:#2e1f38;border:1px solid #4a2d4a;border-radius:16px;padding:16px;display:flex;gap:14px}.dev img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex-shrink:0}.dev b{font-size:16px}.dev small{color:var(--pink);display:block;font-size:12px;margin:2px 0 8px}.dev p{color:#c8cbe0;font-size:12.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="top"><div class="logo">Save<span>Clip</span></div><button class="theme-btn" onclick="openTheme()">⊞</button></div>
+<div class="wrap">
+<div id="page-home" class="section active">
+<h1><span>Paste a link.</span><span>Get the video.</span></h1>
+<p class="sub">Download HD, SD or MP3 from your favourite social media apps.<br>Free, fast and no sign-up.</p>
+<div class="input-box"><div class="input-row"><input id="urlInput" placeholder="https://vt.tiktok.com/ZSG9Vtt6P/"><button class="paste" onclick="doPaste()">Paste</button></div><button class="fetch" id="fetchBtn" onclick="fetchMedia()">Fetch Media</button></div>
+<div id="error"></div>
+<div id="result"><div class="res-card"><img id="thumb" src=""><div class="res-body"><h3 id="vTitle">Video</h3><p id="vMeta">Ready to download</p>
+<div class="quality" id="qualityRow"><button data-q="best" class="on" onclick="setQ('best',this)">HD</button><button data-q="720" onclick="setQ('720',this)">720p</button><button data-q="480" onclick="setQ('480',this)">480p</button></div>
+<div class="dl-grid"><a id="dlHD" href="#" target="_blank" class="hd">⬇ Download Video</a><a id="dlMP3" href="#" target="_blank">🎵 MP3 Only</a></div></div></div></div>
+<footer>Made with ♥ by <b>Developer by Dasun</b> © 2026</footer></div>
+<div id="page-platforms" class="section"><h2>Supported platforms</h2><div class="grid2"><div class="plat">▶️<b>YouTube</b></div><div class="plat">📘<b>Facebook</b></div><div class="plat">📸<b>Instagram</b></div><div class="plat">🎵<b>TikTok</b></div><div class="plat">🐦<b>Twitter / X</b></div><div class="plat">📌<b>Pinterest</b></div><div class="plat">👽<b>Reddit</b></div><div class="plat">🎬<b>Vimeo</b></div></div><p class="note">Support depends on the download server. If a link fails, try a public video link.</p><footer>Made with ♥ by <b>Developer by Dasun</b> © 2026</footer></div>
+<div id="page-guide" class="section"><h2>How it works</h2><div class="step"><div class="num">1</div><div><b>Copy the link</b><p>In the app, tap Share, then Copy link.</p></div></div><div class="step"><div class="num">2</div><div><b>Paste it here</b><p>Tap Paste on the Home page, or long-press the box.</p></div></div><div class="step"><div class="num">3</div><div><b>Pick HD, SD or MP3</b><p>Choose your quality or tap MP3 Only to save directly to your Downloads folder.</p></div></div><h2 style="font-size:26px">Questions</h2><details><summary>▶ &nbsp; Where do downloaded files go?</summary><p>Files go to your Downloads folder on your phone / browser.</p></details><details><summary>▶ &nbsp; Why is the first request slow?</summary><p>Render free server sleeps when idle. First request wakes it up, takes 20-50s. Next ones are fast.</p></details><details><summary>▶ &nbsp; Does it work with private videos?</summary><p>No. Only public videos work.</p></details><footer>Made with ♥ by <b>Developer by Dasun</b> © 2026</footer></div>
+<div id="page-about" class="section"><h2>About</h2><div class="about-card"><div class="avatar"><img src="https://i.ibb.co/3Y4GcVxn/In-Shot-20261204-194929015.jpg" onerror="this.style.display='none'"></div><h3>Developer by Dasun</h3><p>SaveClip is built and maintained by Dasun. It is made to be simple and work well on phones.</p><p>Please download only content you own or have permission to save.</p><button class="start" onclick="go('home')">Start downloading</button></div><footer>Made with ♥ by <b>Developer by Dasun</b> © 2026</footer></div>
+</div>
+<nav class="bottom"><button class="on" data-nav="home" onclick="go('home')"><i>⬇</i>Home</button><button data-nav="platforms" onclick="go('platforms')"><i>🌐</i>Platforms</button><button data-nav="guide" onclick="go('guide')"><i>📖</i>Guide</button><button data-nav="about" onclick="go('about')"><i>👤</i>About</button></nav>
+<div class="modal" id="themeModal"><div class="modal-box"><div class="modal-head"><b>Theme Dashboard</b><button class="close" onclick="closeTheme()">✕</button></div><div class="theme-grid"><div class="theme-opt" data-theme="clean" onclick="setTheme('clean')"><span class="dot" style="background:#ff4d6d"></span>Clean Dark</div><div class="theme-opt on" data-theme="rain" onclick="setTheme('rain')"><span class="dot" style="background:#29b6f6"></span>Rain Effect</div><div class="theme-opt" data-theme="snow" onclick="setTheme('snow')"><span class="dot" style="background:#fff"></span>Snowfall</div><div class="theme-opt" data-theme="neon" onclick="setTheme('neon')"><span class="dot" style="background:#a855f7"></span>Neon Orbs</div></div><div class="status"><span>API Status: <b id="apiStatus" style="color:#22c55e">Checking...</b></span><span>SaveClip v5.2.0</span></div><div class="dev"><img src="https://i.ibb.co/3Y4GcVxn/In-Shot-20261204-194929015.jpg" onerror="this.style.display='none'"><div><b>Dasun Kalhara</b><small>App, Web Developer & Data Engineer</small><p>Architecting high-throughput data pipelines, scalable cloud web platforms, and hyper-smooth mobile applications. Turning raw chaos and billions of data points into effortless digital products before morning coffee.</p></div></div></div></div>
+<script>
+const API = "https://dasunk-saveclip-api.onrender.com";
+let currentUrl="", currentTitle="saveclip_video", selectedQ="best";
+function go(p){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('on',b.dataset.nav===p));window.scrollTo({top:0,behavior:'smooth'})}
+function openTheme(){document.getElementById('themeModal').classList.add('open');checkAPI()}
+function closeTheme(){document.getElementById('themeModal').classList.remove('open')}
+async function doPaste(){try{const t=await navigator.clipboard.readText();if(t)document.getElementById('urlInput').value=t}catch(e){document.getElementById('urlInput').focus()}}
+function showError(m){const e=document.getElementById('error');e.style.display='block';e.textContent=m}
+function setQ(q,btn){selectedQ=q;document.querySelectorAll('#qualityRow button').forEach(b=>b.classList.toggle('on',b===btn));updateLinks()}
+function safeName(t){return (t||'saveclip_video').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,48)+'.mp4'}
+function updateLinks(){if(!currentUrl) return;const n=safeName(currentTitle);document.getElementById('dlHD').href=`${API}/download?url=${encodeURIComponent(currentUrl)}&quality=${selectedQ}&name=${encodeURIComponent(n)}`;document.getElementById('dlMP3').href=`${API}/mp3?url=${encodeURIComponent(currentUrl)}&name=${encodeURIComponent(n.replace('.mp4','.mp3'))}`}
+async function checkAPI(){const el=document.getElementById('apiStatus');try{const r=await fetch(API+'/status');const j=await r.json();el.textContent=j.status==='online'?'Online ✅':'Online';el.style.color='#22c55e'}catch{el.textContent='Waking up... (Render sleep)';el.style.color='#facc15'}}
+checkAPI();
+const cv=document.getElementById('fx'),ctx=cv.getContext('2d');let W,H,parts=[];let theme=localStorage.getItem('saveclip-theme')||'rain';
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;initParts()}addEventListener('resize',resize);
+function initParts(){parts=[];let n=theme==='snow'?80:90;for(let i=0;i<n;i++)parts.push({x:Math.random()*W,y:Math.random()*H,l:Math.random()*12+8,s:Math.random()*1.5+0.5,r:Math.random()*3+1})}
+function draw(){ctx.clearRect(0,0,W,H);if(theme==='rain'){ctx.strokeStyle='rgba(41,182,246,.35)';ctx.lineWidth=1;parts.forEach(p=>{ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+p.l);ctx.stroke();p.y+=p.s*8;p.x-=1;if(p.y>H){p.y=-20;p.x=Math.random()*W}})}else if(theme==='snow'){ctx.fillStyle='rgba(255,255,255,.8)';parts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();p.y+=p.s*1.2;p.x+=Math.sin(p.y/30);if(p.y>H)p.y=-10})}else if(theme==='neon'){let g1=ctx.createRadialGradient(W*.2,H*.2,0,W*.2,H*.2,220);g1.addColorStop(0,'rgba(168,85,247,.25)');g1.addColorStop(1,'transparent');ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);let g2=ctx.createRadialGradient(W*.8,H*.7,0,W*.8,H*.7,260);g2.addColorStop(0,'rgba(255,77,109,.22)');g2.addColorStop(1,'transparent');ctx.fillStyle=g2;ctx.fillRect(0,0,W,H)}requestAnimationFrame(draw)}
+function setTheme(t){theme=t;localStorage.setItem('saveclip-theme',t);document.querySelectorAll('.theme-opt').forEach(o=>o.classList.toggle('on',o.dataset.theme===t));initParts()}
+resize();setTheme(theme);draw();
+async function fetchMedia(){
+  const url=document.getElementById('urlInput').value.trim();
+  if(!url) return showError('Please paste a link first.');
+  const btn=document.getElementById('fetchBtn');btn.disabled=true;btn.textContent='Fetching... ⏳';
+  document.getElementById('error').style.display='none';document.getElementById('result').style.display='none';
+  try{
+    const r=await fetch(`${API}/info?url=${encodeURIComponent(url)}`);
+    const j=await r.json();
+    if(!r.ok || j.error) throw new Error(j.error||'Failed to fetch info');
+    currentUrl=url; currentTitle=j.title||'saveclip_video';
+    document.getElementById('vTitle').textContent=j.title||'Video';
+    document.getElementById('vMeta').textContent=(j.duration?Math.floor(j.duration/60)+':'+String(Math.floor(j.duration%60)).padStart(2,'0')+' • ':'')+(j.qualities?j.qualities.map(q=>q.label).join(' • '):'HD Available');
+    if(j.thumbnail) document.getElementById('thumb').src=j.thumbnail;
+    // Build quality buttons from API
+    if(j.qualities && j.qualities.length){document.getElementById('qualityRow').innerHTML=j.qualities.map((q,i)=>`<button class="${i===0?'on':''}" onclick="setQ('${q.id}',this)">${q.id==='best'?'HD':q.id+'p'}</button>`).join('');selectedQ=j.qualities[0].id;}
+    updateLinks();document.getElementById('result').style.display='block';
+  }catch(e){showError('ERROR: '+e.message+' | First request can take 30-50s because Render sleeps. Try again.')}
+  btn.disabled=false;btn.textContent='Fetch Media';
+}
+document.getElementById('themeModal').addEventListener('click',e=>{if(e.target.id==='themeModal')closeTheme()});
+</script>
+</body>
+</html>
